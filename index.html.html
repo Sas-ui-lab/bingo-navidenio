@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Navideño - Pro-Fondos Chocolatada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --xmas-red: #b91c1c;
+            --xmas-dark-red: #7f1d1d;
+            --xmas-green: #14532d;
+            --xmas-gold: #f59e0b;
+            --xmas-cream: #fefce8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #1b3b2e 0%, #0e241b 55%, #07130e 100%);
+            color: #fefce8;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-festive {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Copos de nieve geométricos animados sutiles */
+        .snowflake {
+            position: fixed;
+            top: -20px;
+            color: rgba(255, 255, 255, 0.45);
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 0.75;
+            }
+            100% {
+                transform: translateY(105vh) rotate(360deg);
+                opacity: 0.12;
+            }
+        }
+
+        /* Estilo de botón navideño 3D */
+        .btn-xmas {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            box-shadow: 0 5px 0 #7f1d1d, 0 10px 20px rgba(0, 0, 0, 0.45);
+            transition: all 0.15s ease;
+        }
+
+        .btn-xmas:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #7f1d1d, 0 14px 24px rgba(239, 68, 68, 0.35);
+            filter: brightness(1.07);
+        }
+
+        .btn-xmas:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #7f1d1d, 0 5px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-xmas:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            filter: grayscale(0.35);
+        }
+
+        /* Esfera de bolilla resultante */
+        .bingo-ball-hero {
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fef3c7 55%, #d97706 100%);
+            box-shadow:
+                inset -8px -8px 18px rgba(146, 64, 14, 0.45),
+                inset 6px 6px 14px rgba(255, 255, 255, 0.9),
+                0 12px 26px rgba(0, 0, 0, 0.5),
+                0 0 22px rgba(245, 158, 11, 0.45);
+        }
+
+        @keyframes popBall {
+            0% { transform: scale(0.35) rotate(-20deg); opacity: 0; }
+            65% { transform: scale(1.1) rotate(5deg); opacity: 1; }
+            85% { transform: scale(0.97) rotate(-2deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .animate-pop-ball {
+            animation: popBall 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Celdas del tablero por columnas */
+        .board-cell {
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .board-cell-drawn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #111827;
+            font-weight: 800;
+            border-color: #fde68a;
+            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.35);
+        }
+
+        .board-cell-latest {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+            color: #ffffff !important;
+            border-color: #fde047 !important;
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.85), inset 0 0 6px rgba(255, 255, 255, 0.45) !important;
+            transform: scale(1.08) !important;
+            z-index: 10;
+            animation: pulseGlow 1.5s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            from { box-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
+            to { box-shadow: 0 0 22px rgba(250, 204, 21, 1); }
+        }
+
+        /* Luces navideñas decorativas */
+        .xmas-lights {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #ef4444 0px, #ef4444 12px,
+                transparent 12px, transparent 24px,
+                #22c55e 24px, #22c55e 36px,
+                transparent 36px, transparent 48px,
+                #eab308 48px, #eab308 60px,
+                transparent 60px, transparent 72px
+            );
+            height: 4px;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body class="relative antialiased selection:bg-amber-500 selection:text-slate-900">
+
+    <!-- Nieve decorativa SVG -->
+    <div id="snowContainer" aria-hidden="true"></div>
+
+    <!-- Barra superior de luces -->
+    <div class="xmas-lights w-full"></div>
+
+    <!-- ENCABEZADO PRINCIPAL -->
+    <header class="relative z-10 max-w-7xl mx-auto px-3 sm:px-5 pt-4 pb-3">
+        <div class="bg-gradient-to-r from-red-950/95 via-red-900/90 to-red-950/95 border-2 border-amber-400/50 rounded-2xl p-3.5 sm:p-5 shadow-2xl backdrop-blur-md space-y-4">
+            
+            <!-- Título y Contador -->
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-3.5">
+                <div class="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-4 text-center sm:text-left w-full lg:w-auto">
+                    <!-- Icono Pino Navideño Vectorial -->
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-400/15 border border-amber-300/40 flex items-center justify-center shadow-inner shrink-0 text-emerald-400">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2l-5 6h3l-4 5h3l-4 5h14l-4-5h3l-4-5h3l-5-6z" fill="currentColor" fill-opacity="0.25"/>
+                            <path d="M10 18v4h4v-4" stroke="#f59e0b"/>
+                            <circle cx="12" cy="2" r="1" fill="#fbbf24" stroke="none"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/35 text-emerald-300 text-[11px] sm:text-xs font-bold">
+                                <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
+                                </svg>
+                                <span>Evento Benéfico Navideño</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] sm:text-xs font-extrabold">
+                                Bolillas: <span id="headerDrawnCount" class="text-white">0</span> / 75
+                            </span>
+                        </div>
+                        <h1 class="font-festive text-xl sm:text-3xl lg:text-4xl font-black text-amber-300 tracking-tight leading-tight drop-shadow">
+                            Bingo Navideño - Pro-Fondos Chocolatada
+                        </h1>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner Promocional -->
+            <div class="bg-gradient-to-r from-red-950/95 via-emerald-950/95 to-red-950/95 border border-amber-400/45 rounded-2xl p-3.5 sm:p-4 shadow-inner">
+                <div class="rounded-xl bg-gradient-to-r from-amber-500/20 via-red-600/25 to-amber-500/20 border-2 border-dashed border-amber-300/80 p-3 sm:p-4 text-center">
+                    <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-red-700/90 border border-amber-300/60 text-amber-200 text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
+                        <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>
+                        </svg>
+                        <span>Próximo Gran Evento</span>
+                        <span>•</span>
+                        <span>Solo S/ 4.00</span>
+                    </div>
+                    <p class="text-xs sm:text-base lg:text-lg font-extrabold text-amber-200 leading-snug">
+                        ¡No te quedes sin tu cartilla! Participa en el Gran Bingo de Ciberseguridad — Cartilla a solo <span class="text-white underline decoration-amber-400 decoration-2 underline-offset-4">S/ 4.00</span> • <span class="text-emerald-300">Este viernes 18 de diciembre</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Seguridad Criptográfica -->
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-emerald-500/25 text-[11px] sm:text-xs text-emerald-200/90">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-semibold">Tómbola 3D • CSPRNG Activo • Tablero Bloqueado (Solo Lectura)</span>
+            </div>
+            <div class="font-mono text-amber-300/90">
+                Sesión: <span id="sessionIdDisplay">---</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL: TÓMBOLA 3D (IZQUIERDA) + TABLERO POR COLUMNAS (DERECHA) -->
+    <main class="relative z-10 max-w-7xl mx-auto px-3 sm:px-5 pb-6 pt-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- PANEL IZQUIERDO: Tómbola 3D Realista y Bolilla Actual -->
+            <section class="lg:col-span-5 bg-gradient-to-b from-emerald-950/90 to-slate-950/95 border-2 border-amber-400/40 rounded-3xl p-4 sm:p-6 shadow-2xl backdrop-blur-md flex flex-col items-center">
+                
+                <!-- Subheader Tómbola 3D -->
+                <div class="w-full flex items-center justify-between mb-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-300 bg-amber-500/15 border border-amber-400/35 px-3 py-1 rounded-full">
+                        <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/>
+                        </svg>
+                        <span>Tómbola 3D (75 Bolillas)</span>
+                    </span>
+                    <div class="text-xs sm:text-sm font-bold text-amber-100 bg-red-950/85 border border-red-500/40 px-3 py-1 rounded-full">
+                        Adentro: <span id="remainingCount" class="text-emerald-300 font-black">75</span> • Salieron: <span id="drawnCount" class="text-amber-300 font-black">0</span>
+                    </div>
+                </div>
+
+                <!-- Canvas 3D de la Tómbola Giratoria -->
+                <div class="relative w-full max-w-[330px] sm:max-w-[370px] aspect-square my-1 flex items-center justify-center rounded-2xl bg-radial from-amber-500/5 to-transparent">
+                    <canvas id="tombolaCanvas" class="w-full h-full rounded-2xl"></canvas>
+                </div>
+
+                <!-- Botón Principal Girar Tómbola -->
+                <button id="btnSpin" type="button" class="btn-xmas w-full py-3.5 sm:py-4 px-5 rounded-2xl text-white font-black text-base sm:text-xl tracking-wide uppercase flex items-center justify-center gap-2.5 mt-1 cursor-pointer">
+                    <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <span id="btnSpinText">GIRAR TÓMBOLA 3D</span>
+                </button>
+                <p class="text-[11px] sm:text-xs text-emerald-200/75 mt-2 text-center">
+                    Toca el botón o presiona <kbd class="px-1.5 py-0.5 bg-white/10 rounded border border-white/20 text-amber-200 font-mono">Espacio</kbd> para extraer una bolilla
+                </p>
+
+                <!-- CARTEL FINAL INTEGRADO EN FLUJO NORMAL (OCULTO POR DEFECTO HASTA 75/75) -->
+                <div id="gameCompleteBanner" style="display: none;" class="hidden w-full mt-4 p-4 rounded-2xl bg-gradient-to-r from-amber-500/25 via-red-600/30 to-amber-500/25 border-2 border-amber-300 text-center shadow-lg">
+                    <div class="w-10 h-10 rounded-full bg-amber-400/20 border border-amber-300/50 flex items-center justify-center mx-auto mb-2 text-amber-300">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                        </svg>
+                    </div>
+                    <p class="text-sm sm:text-base font-black text-amber-200">
+                        ¡Ya salieron las 75 bolillas del Bingo Navideño!
+                    </p>
+                    <p class="text-xs text-amber-100/85 mt-1">
+                        Sorteo finalizado. Puedes revisar el acta en Auditoría o iniciar una nueva partida.
+                    </p>
+                </div>
+
+                <!-- Indicador Gigante de Última Bolilla Cantada -->
+                <div class="w-full mt-4 pt-4 border-t border-amber-400/20 flex flex-col items-center">
+                    <span class="text-xs uppercase tracking-widest text-amber-300/85 font-extrabold mb-3">
+                        Última Bolilla Cantada
+                    </span>
+
+                    <div id="currentBallDisplay" class="bingo-ball-hero w-28 h-28 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center border-4 border-amber-300 shadow-2xl relative">
+                        <div class="w-20 h-20 sm:w-22 sm:h-22 rounded-full border-2 border-red-700/30 flex flex-col items-center justify-center bg-white/85">
+                            <span id="currentBallLetter" class="text-xl sm:text-2xl font-black text-red-700 leading-none">--</span>
+                            <span id="currentBallNumber" class="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">--</span>
+                        </div>
+                    </div>
+
+                    <div id="currentBallBanner" class="mt-3 text-center min-h-[24px]">
+                        <span class="text-xs sm:text-sm font-semibold text-amber-100/85">¡Listo para iniciar el sorteo navideño!</span>
+                    </div>
+                </div>
+
+                <!-- Tira de Últimas 5 Bolillas -->
+                <div class="w-full mt-4 bg-black/40 border border-white/10 rounded-2xl p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-200/85">Últimas 5 bolillas</span>
+                        <span class="text-[10px] sm:text-[11px] text-emerald-300/75">Más reciente → anterior</span>
+                    </div>
+                    <div id="recentHistoryContainer" class="flex items-center justify-center gap-2 min-h-[48px]">
+                        <span class="text-xs text-slate-400 italic">Aún no han salido bolillas</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL DERECHO: Tablero de Control por Columnas B-I-N-G-O -->
+            <section class="lg:col-span-7 bg-gradient-to-b from-red-950/85 to-slate-950/95 border-2 border-amber-400/40 rounded-3xl p-3.5 sm:p-6 shadow-2xl backdrop-blur-md">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-amber-400/25">
+                    <div>
+                        <h2 class="font-festive text-xl sm:text-3xl font-black text-amber-300 tracking-tight">
+                            Tablero de Control por Columnas
+                        </h2>
+                        <p class="text-xs text-amber-100/80">
+                            Ordenado del 1 al 75 • Colores idénticos a las pelotitas 3D de la tómbola
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 text-[11px] sm:text-xs font-bold">
+                        <span class="flex items-center gap-1 text-amber-200">
+                            <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block border border-amber-200"></span> Salió
+                        </span>
+                        <span class="flex items-center gap-1 text-red-200">
+                            <span class="w-3 h-3 rounded-sm bg-red-600 inline-block border border-yellow-300"></span> Último
+                        </span>
+                        <span class="flex items-center gap-1 text-slate-400">
+                            <span class="w-3 h-3 rounded-sm bg-white/5 inline-block border border-white/15"></span> Pendiente
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Grid de 5 Columnas Oficiales (B - I - N - G - O) -->
+                <div id="bingoBoardColumns" class="grid grid-cols-5 gap-1.5 sm:gap-3">
+                    <!-- Generado dinámicamente -->
+                </div>
+
+                <!-- Resumen de conteo por columna -->
+                <div id="columnStatsBar" class="mt-3.5 pt-3 border-t border-amber-400/20 grid grid-cols-5 gap-1.5 sm:gap-2 text-center">
+                    <!-- Actualizado dinámicamente -->
+                </div>
+
+                <!-- Lista ordenada de números que ya salieron por cada columna -->
+                <div class="mt-3.5 pt-3 border-t border-amber-400/20 bg-black/35 rounded-2xl p-3">
+                    <h3 class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+                        <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                        </svg>
+                        <span>Resumen por Columna (Números Extraídos Ordenados)</span>
+                    </h3>
+                    <div id="columnDrawnLists" class="space-y-1.5 text-xs">
+                        <!-- Actualizado dinámicamente -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- FOOTER CON BOTONES DE CONTROL Y CRÉDITO CF DE ING. EN CIBERSEGURIDAD -->
+    <footer class="relative z-10 max-w-7xl mx-auto px-3 sm:px-5 pb-8 pt-1">
+        <div class="bg-gradient-to-r from-red-950/95 via-emerald-950/95 to-red-950/95 border-2 border-amber-400/60 rounded-3xl p-4 sm:p-6 shadow-2xl backdrop-blur-md space-y-4">
+            
+            <!-- Barra de Controles con Iconos SVG -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="btnToggleSound" type="button" class="px-3 py-2 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/40 text-amber-100 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow">
+                    <span id="iconSound" class="inline-flex items-center">
+                        <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        </svg>
+                    </span>
+                    <span id="labelSound">SFX: ON</span>
+                </button>
+
+                <button id="btnToggleVoice" type="button" class="px-3 py-2 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/40 text-amber-100 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow">
+                    <span id="iconVoice" class="inline-flex items-center">
+                        <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+                        </svg>
+                    </span>
+                    <span id="labelVoice">Voz: ON</span>
+                </button>
+
+                <button id="btnTestVoice" type="button" class="px-3 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow">
+                    <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                    <span>Probar Voz</span>
+                </button>
+
+                <button id="btnOpenAudit" type="button" class="px-3 py-2 rounded-xl bg-sky-950/85 hover:bg-sky-900 border border-sky-400/45 text-sky-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow">
+                    <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+                    </svg>
+                    <span>Auditoría</span>
+                </button>
+
+                <button id="btnResetRequest" type="button" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-red-950 border border-red-400/45 text-red-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow">
+                    <svg class="w-4 h-4 text-red-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                    </svg>
+                    <span>Reiniciar</span>
+                </button>
+            </div>
+
+            <!-- Créditos en el Footer -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-amber-400/20 text-center sm:text-left">
+                <p class="text-xs sm:text-sm text-amber-100/95 font-semibold leading-relaxed">
+                    Implementado por <strong class="text-amber-300">CF de Ing. en Ciberseguridad</strong>
+                </p>
+                <span class="text-[11px] text-amber-200/65 font-mono shrink-0">
+                    Pro-Fondos Chocolatada • 2026
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: Confirmación de Reinicio en Dos Pasos -->
+    <div id="modalReset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center">
+            <div class="w-14 h-14 rounded-full bg-red-500/20 border border-red-400/50 text-red-400 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-amber-300 mb-2">¿Reiniciar el Bingo Navideño?</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
+                Se limpiará el tablero actual, se generará una nueva semilla criptográfica y las 75 bolillas volverán dentro de la tómbola 3D.
+            </p>
+            <div class="flex items-center justify-center gap-3">
+                <button id="btnCancelReset" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">
+                    Cancelar
+                </button>
+                <button id="btnConfirmReset" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-lg transition">
+                    Sí, Reiniciar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Auditoría y Transparencia Criptográfica -->
+    <div id="modalAudit" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border-2 border-emerald-400/50 rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl flex flex-col max-h-[88vh]">
+            <div class="flex items-center justify-between pb-3 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-xl font-extrabold text-emerald-300">Auditoría Criptográfica del Sorteo</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-400">Verificación de integridad y aleatoriedad CSPRNG</p>
+                    </div>
+                </div>
+                <button id="btnCloseAudit" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="my-4 space-y-3 overflow-y-auto pr-1 text-xs sm:text-sm">
+                <div class="bg-black/45 border border-emerald-500/30 rounded-2xl p-3.5 space-y-1.5">
+                    <div class="flex flex-wrap justify-between gap-2">
+                        <span class="text-slate-400 font-semibold">ID de Sesión:</span>
+                        <span id="auditSessionId" class="font-mono text-amber-300 font-bold">---</span>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2">
+                        <span class="text-slate-400 font-semibold">Bolillas Restantes / Extraídas:</span>
+                        <span class="text-emerald-300 font-bold"><span id="auditRemainingCount">75</span> restantes / <span id="auditTotalCount">0</span> extraídas</span>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2">
+                        <span class="text-slate-400 font-semibold">Generador Aleatorio:</span>
+                        <span class="text-emerald-300 font-semibold">crypto.getRandomValues + Fisher-Yates</span>
+                    </div>
+                    <div class="flex flex-col gap-1 pt-1">
+                        <span class="text-slate-400 font-semibold">Huella SHA-256 del Orden Inicial (75 bolillas):</span>
+                        <span id="auditInitialHash" class="font-mono text-[11px] text-amber-200/95 break-all bg-black/40 p-2 rounded-lg border border-white/10">---</span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-amber-300 uppercase tracking-wider text-xs">Historial Cronológico Verificable</h4>
+                        <button id="btnCopyAudit" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                            <span>Copiar Acta</span>
+                        </button>
+                    </div>
+                    <div id="auditLogList" class="bg-black/50 border border-white/10 rounded-2xl p-3 max-h-52 overflow-y-auto font-mono text-xs space-y-1.5 text-slate-200">
+                        <div class="text-slate-500 italic">No hay extracciones registradas todavía.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-white/10 flex justify-end">
+                <button id="btnCloseAuditFooter" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast discreto superior para avisos breves -->
+    <div id="toastBanner" style="display: none;" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-opacity duration-200">
+        <div class="bg-slate-950/95 border border-amber-400/75 text-amber-100 px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 max-w-[90vw]">
+            <span id="toastIcon" class="inline-flex items-center text-amber-300"></span>
+            <span id="toastText">Mensaje</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * NÚCLEO ENCAPSULADO (IIFE) ANTI-MANIPULACIÓN
+         * Protege el estado del mazo, historial y hashes contra edición desde consola.
+         */
+        (() => {
+            'use strict';
+
+            // =========================================================================
+            // 0. ICONOS SVG REUTILIZABLES (SIN EMOJIS)
+            // =========================================================================
+            const SVG_ICONS = Object.freeze({
+                soundOn: '<svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+                soundOff: '<svg class="w-4 h-4 text-red-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+                voiceOn: '<svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
+                voiceOff: '<svg class="w-4 h-4 text-red-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
+                play: '<svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+                star: '<svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+                copy: '<svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+            });
+
+            // =========================================================================
+            // 1. CONFIGURACIÓN INMUTABLE DE COLUMNAS B-I-N-G-O Y PALETA 3D
+            // =========================================================================
+            const COLUMNS_CONFIG = Object.freeze([
+                Object.freeze({
+                    letter: 'B', min: 1, max: 15, badgeBg: 'bg-red-700',
+                    ballLight: '#fca5a5', ballMain: '#dc2626', ballDark: '#7f1d1d'
+                }),
+                Object.freeze({
+                    letter: 'I', min: 16, max: 30, badgeBg: 'bg-blue-700',
+                    ballLight: '#93c5fd', ballMain: '#2563eb', ballDark: '#1e3a8a'
+                }),
+                Object.freeze({
+                    letter: 'N', min: 31, max: 45, badgeBg: 'bg-emerald-700',
+                    ballLight: '#6ee7b7', ballMain: '#059669', ballDark: '#064e3b'
+                }),
+                Object.freeze({
+                    letter: 'G', min: 46, max: 60, badgeBg: 'bg-amber-600',
+                    ballLight: '#fde047', ballMain: '#d97706', ballDark: '#78350f'
+                }),
+                Object.freeze({
+                    letter: 'O', min: 61, max: 75, badgeBg: 'bg-purple-700',
+                    ballLight: '#d8b4fe', ballMain: '#7c3aed', ballDark: '#4c1d95'
+                })
+            ]);
+
+            const TRADITIONAL_CALLS = Object.freeze({
+                1: '¡El primero del sorteo!',
+                7: '¡El número de la suerte!',
+                10: '¡Diez perfecto!',
+                11: '¡Las dos banderitas!',
+                13: '¡La buena suerte navideña!',
+                15: '¡La niña bonita!',
+                22: '¡Los dos patitos!',
+                24: '¡Nochebuena!',
+                25: '¡Feliz Navidad!',
+                31: '¡Fin de año!',
+                33: '¡La edad de Cristo!',
+                44: '¡Las dos sillitas!',
+                50: '¡Medio siglo!',
+                55: '¡Los dos gemelos!',
+                66: '¡Doble seis!',
+                69: '¡Arriba y abajo!',
+                75: '¡El último de la tómbola!'
+            });
+
+            // =========================================================================
+            // 2. ESTADO PRIVADO DEL JUEGO
+            // =========================================================================
+            let deck = [];
+            let drawnBalls = [];
+            let drawnSet = new Set();
+            let auditLog = [];
+            let sessionId = '';
+            let initialDeckHash = '';
+            let lastChainHash = '';
+            let isSpinning = false;
+            let soundEnabled = true;
+            let voiceEnabled = true;
+            let cachedSpanishVoice = null;
+            let voiceUnlocked = false;
+            let speakTimerId = null;
+
+            // =========================================================================
+            // 3. CRIPTOGRAFÍA Y ALEATORIEDAD SIN SESGO (CSPRNG + FISHER-YATES)
+            // =========================================================================
+            function getSecureRandomInt(maxExclusive) {
+                const array = new Uint32Array(1);
+                const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+                let randomValue;
+                do {
+                    window.crypto.getRandomValues(array);
+                    randomValue = array[0];
+                } while (randomValue >= limit);
+                return randomValue % maxExclusive;
+            }
+
+            function createCryptographicDeck() {
+                const numbers = Array.from({ length: 75 }, (_, idx) => idx + 1);
+                for (let i = numbers.length - 1; i > 0; i--) {
+                    const j = getSecureRandomInt(i + 1);
+                    const temp = numbers[i];
+                    numbers[i] = numbers[j];
+                    numbers[j] = temp;
+                }
+                return numbers;
+            }
+
+            async function computeSHA256(message) {
+                try {
+                    if (window.crypto && window.crypto.subtle) {
+                        const msgBuffer = new TextEncoder().encode(message);
+                        const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgBuffer);
+                        const hashArray = Array.from(new Uint8Array(hashBuffer));
+                        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                    }
+                } catch (e) { /* Fallback local */ }
+                let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+                for (let i = 0; i < message.length; i++) {
+                    const ch = message.charCodeAt(i);
+                    h1 = Math.imul(h1 ^ ch, 2654435761);
+                    h2 = Math.imul(h2 ^ ch, 1597334677);
+                }
+                return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+            }
+
+            function generateSessionId() {
+                const bytes = new Uint8Array(4);
+                window.crypto.getRandomValues(bytes);
+                return 'BN-' + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+            }
+
+            function getColumnConfigForNumber(num) {
+                if (num <= 15) return COLUMNS_CONFIG[0];
+                if (num <= 30) return COLUMNS_CONFIG[1];
+                if (num <= 45) return COLUMNS_CONFIG[2];
+                if (num <= 60) return COLUMNS_CONFIG[3];
+                return COLUMNS_CONFIG[4];
+            }
+
+            async function initializeSecureGame() {
+                deck = createCryptographicDeck();
+                drawnBalls = [];
+                drawnSet.clear();
+                auditLog = [];
+                isSpinning = false;
+                sessionId = generateSessionId();
+
+                const seedPayload = `${sessionId}|${Date.now()}|${deck.join(',')}`;
+                initialDeckHash = await computeSHA256(seedPayload);
+                lastChainHash = initialDeckHash;
+
+                document.getElementById('sessionIdDisplay').textContent = sessionId;
+                document.getElementById('auditSessionId').textContent = sessionId;
+                document.getElementById('auditInitialHash').textContent = initialDeckHash;
+
+                init3DTombolaBalls();
+                resetVisualBoard();
+            }
+
+            // =========================================================================
+            // 4. SÍNTESIS DE SONIDO (WEB AUDIO API) Y NARRADOR DE VOZ (MÓVIL + PC)
+            // =========================================================================
+            let audioCtx = null;
+
+            function ensureAudioContext() {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            }
+
+            function playBallClackSound() {
+                if (!soundEnabled) return;
+                ensureAudioContext();
+                if (!audioCtx) return;
+
+                try {
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(640 + Math.random() * 290, now);
+                    osc.frequency.exponentialRampToValueAtTime(195, now + 0.045);
+
+                    gain.gain.setValueAtTime(0.055, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } catch (e) { /* Ignorar */ }
+            }
+
+            function playFestiveChimeSound() {
+                if (!soundEnabled) return;
+                ensureAudioContext();
+                if (!audioCtx) return;
+
+                try {
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // Do5 - Mi5 - Sol5 - Do6
+                    notes.forEach((freq, idx) => {
+                        const start = audioCtx.currentTime + idx * 0.08;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, start);
+
+                        gain.gain.setValueAtTime(0.001, start);
+                        gain.gain.linearRampToValueAtTime(0.11, start + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.45);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.48);
+                    });
+                } catch (e) { /* Ignorar */ }
+            }
+
+            function findSpanishVoiceIfAvailable() {
+                if (!('speechSynthesis' in window)) return null;
+                const voices = window.speechSynthesis.getVoices();
+                if (!voices || voices.length === 0) return null;
+
+                const preferred = ['es-pe', 'es-419', 'es-mx', 'es-es', 'es-us', 'es-ar', 'es-cl', 'es-co'];
+                for (const code of preferred) {
+                    const match = voices.find(v => v.lang && v.lang.toLowerCase() === code);
+                    if (match) {
+                        cachedSpanishVoice = match;
+                        return match;
+                    }
+                }
+                const fallbackEs = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+                if (fallbackEs) {
+                    cachedSpanishVoice = fallbackEs;
+                    return fallbackEs;
+                }
+                return null;
+            }
+
+            function initVoiceEngine() {
+                if (!('speechSynthesis' in window)) return;
+                findSpanishVoiceIfAvailable();
+                if ('onvoiceschanged' in window.speechSynthesis) {
+                    window.speechSynthesis.onvoiceschanged = () => {
+                        findSpanishVoiceIfAvailable();
+                    };
+                }
+            }
+
+            function unlockSpeechEngine() {
+                if (voiceUnlocked || !('speechSynthesis' in window)) return;
+                try {
+                    window.speechSynthesis.resume();
+                    const silent = new SpeechSynthesisUtterance('');
+                    silent.volume = 0;
+                    silent.lang = 'es-ES';
+                    window.speechSynthesis.speak(silent);
+                    voiceUnlocked = true;
+                } catch (e) { /* Ignorar */ }
+            }
+
+            function speakText(textToSpeak) {
+                if (!voiceEnabled || !('speechSynthesis' in window)) return;
+                try {
+                    clearTimeout(speakTimerId);
+                    window.speechSynthesis.resume();
+                    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                        window.speechSynthesis.cancel();
+                    }
+
+                    speakTimerId = setTimeout(() => {
+                        try {
+                            window.speechSynthesis.resume();
+                            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                            const voice = cachedSpanishVoice || findSpanishVoiceIfAvailable();
+
+                            if (voice) {
+                                utterance.voice = voice;
+                                utterance.lang = voice.lang;
+                            } else {
+                                utterance.lang = 'es-ES';
+                            }
+
+                            utterance.rate = 0.96;
+                            utterance.pitch = 1.06;
+                            utterance.volume = 1.0;
+
+                            const btnVoice = document.getElementById('btnToggleVoice');
+                            utterance.onstart = () => {
+                                if (btnVoice) btnVoice.classList.add('ring-2', 'ring-amber-300');
+                            };
+                            utterance.onend = () => {
+                                window._currentUtterance = null;
+                                if (btnVoice) btnVoice.classList.remove('ring-2', 'ring-amber-300');
+                            };
+                            utterance.onerror = () => {
+                                window._currentUtterance = null;
+                                if (btnVoice) btnVoice.classList.remove('ring-2', 'ring-amber-300');
+                            };
+
+                            window._currentUtterance = utterance;
+                            window.speechSynthesis.speak(utterance);
+                        } catch (err) { /* Ignorar */ }
+                    }, 50);
+                } catch (e) { /* Ignorar */ }
+            }
+
+            // =========================================================================
+            // 5. MOTOR 3D EN PERSPECTIVA PARA LA TÓMBOLA Y LAS 75 PELOTITAS NUMERADAS
+            // =========================================================================
+            const canvas = document.getElementById('tombolaCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const DRUM_RADIUS_3D = 112;
+            const BALL_RADIUS_3D = 11.8;
+            const FOV_3D = 360;
+            const PADDLE_COUNT = 4;
+
+            let balls3D = [];
+            let exitingBall3D = null;
+            let drumAngleX = 0;
+            let drumAngularVel = 0.016;
+            let lastClackTimestamp = 0;
+
+            function project3D(x, y, z, cx, cy) {
+                const scale = FOV_3D / (FOV_3D + z);
+                return {
+                    x: cx + x * scale,
+                    y: cy + y * scale,
+                    scale
+                };
+            }
+
+            function init3DTombolaBalls() {
+                balls3D = [];
+                exitingBall3D = null;
+
+                const maxSpawnRadius = DRUM_RADIUS_3D - BALL_RADIUS_3D - 6;
+
+                for (let num = 1; num <= 75; num++) {
+                    const col = getColumnConfigForNumber(num);
+                    let x = 0, y = 0, z = 0;
+                    let placed = false;
+
+                    for (let attempt = 0; attempt < 45; attempt++) {
+                        const u = Math.random();
+                        const v = Math.random();
+                        const theta = u * 2.0 * Math.PI;
+                        const phi = Math.acos(2.0 * v - 1.0);
+                        const r = Math.cbrt(Math.random()) * maxSpawnRadius;
+
+                        const candX = r * Math.sin(phi) * Math.cos(theta);
+                        const candY = r * Math.sin(phi) * Math.sin(theta);
+                        const candZ = r * Math.cos(phi);
+
+                        let overlaps = false;
+                        const minDist = BALL_RADIUS_3D * 2.02;
+                        for (let j = 0; j < balls3D.length; j++) {
+                            const other = balls3D[j];
+                            const d = Math.hypot(candX - other.x, candY - other.y, candZ - other.z);
+                            if (d < minDist) {
+                                overlaps = true;
+                                break;
+                            }
+                        }
+
+                        if (!overlaps) {
+                            x = candX;
+                            y = candY;
+                            z = candZ;
+                            placed = true;
+                            break;
+                        }
+                    }
+
+                    if (!placed) {
+                        const angle = (num / 75) * Math.PI * 12;
+                        const rad = ((num % 9) / 9) * (maxSpawnRadius * 0.82);
+                        x = ((num % 5) - 2) * (maxSpawnRadius * 0.25);
+                        y = Math.cos(angle) * rad;
+                        z = Math.sin(angle) * rad;
+                    }
+
+                    balls3D.push({
+                        number: num,
+                        letter: col.letter,
+                        light: col.ballLight,
+                        main: col.ballMain,
+                        dark: col.ballDark,
+                        x,
+                        y,
+                        z,
+                        vx: (Math.random() - 0.5) * 2.6,
+                        vy: (Math.random() - 0.5) * 2.6,
+                        vz: (Math.random() - 0.5) * 2.6,
+                        spinAngle: Math.random() * Math.PI * 2,
+                        spinVel: (Math.random() - 0.5) * 0.14
+                    });
+                }
+
+                resolveBallToBallCollisions(4);
+            }
+
+            function resolveBallToBallCollisions(iterations = 2) {
+                const minDist = BALL_RADIUS_3D * 2.0;
+                const restitution = 0.86;
+                const count = balls3D.length;
+
+                for (let iter = 0; iter < iterations; iter++) {
+                    for (let i = 0; i < count; i++) {
+                        const a = balls3D[i];
+                        for (let j = i + 1; j < count; j++) {
+                            const b = balls3D[j];
+                            const dx = b.x - a.x;
+                            const dy = b.y - a.y;
+                            const dz = b.z - a.z;
+                            const distSq = dx * dx + dy * dy + dz * dz;
+
+                            if (distSq < minDist * minDist) {
+                                const dist = Math.sqrt(distSq) || 0.001;
+                                const nx = dx / dist;
+                                const ny = dy / dist;
+                                const nz = dz / dist;
+
+                                const overlap = (minDist - dist) * 0.5;
+                                a.x -= nx * overlap;
+                                a.y -= ny * overlap;
+                                a.z -= nz * overlap;
+                                b.x += nx * overlap;
+                                b.y += ny * overlap;
+                                b.z += nz * overlap;
+
+                                const rvx = b.vx - a.vx;
+                                const rvy = b.vy - a.vy;
+                                const rvz = b.vz - a.vz;
+                                const velAlongNormal = rvx * nx + rvy * ny + rvz * nz;
+
+                                if (velAlongNormal < 0) {
+                                    const impulse = (-(1 + restitution) * velAlongNormal) * 0.5;
+                                    const ix = impulse * nx;
+                                    const iy = impulse * ny;
+                                    const iz = impulse * nz;
+
+                                    a.vx -= ix;
+                                    a.vy -= iy;
+                                    a.vz -= iz;
+                                    b.vx += ix;
+                                    b.vy += iy;
+                                    b.vz += iz;
+
+                                    a.spinVel += (Math.random() - 0.5) * 0.05;
+                                    b.spinVel += (Math.random() - 0.5) * 0.05;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            function launchBallExitAnimation(num) {
+                const idx = balls3D.findIndex(b => b.number === num);
+                const col = getColumnConfigForNumber(num);
+
+                let startX = 0, startY = DRUM_RADIUS_3D * 0.7, startZ = 35;
+                if (idx !== -1) {
+                    const extracted = balls3D.splice(idx, 1)[0];
+                    startX = extracted.x;
+                    startY = extracted.y;
+                    startZ = extracted.z;
+                }
+
+                exitingBall3D = {
+                    number: num,
+                    letter: col.letter,
+                    light: col.ballLight,
+                    main: col.ballMain,
+                    dark: col.ballDark,
+                    x: startX,
+                    y: startY,
+                    z: startZ,
+                    progress: 0
+                };
+            }
+
+            function resizeCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function draw3DBall(b, cx, cy, customRadius = null, showLetter = false) {
+                const proj = project3D(b.x, b.y, b.z, cx, cy);
+                const radius = (customRadius || BALL_RADIUS_3D) * proj.scale;
+                if (radius < 2) return;
+
+                ctx.save();
+                ctx.translate(proj.x, proj.y);
+
+                ctx.beginPath();
+                ctx.arc(1.5, 2.5, radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+                ctx.fill();
+
+                const grad = ctx.createRadialGradient(
+                    -radius * 0.34, -radius * 0.34, radius * 0.08,
+                    0, 0, radius
+                );
+                grad.addColorStop(0, b.light);
+                grad.addColorStop(0.45, b.main);
+                grad.addColorStop(1, b.dark);
+
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                ctx.lineWidth = Math.max(0.7, radius * 0.06);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.stroke();
+
+                const labelOffsetX = Math.sin(b.spinAngle) * (radius * 0.16);
+                const labelOffsetY = Math.cos(b.spinAngle * 0.7) * (radius * 0.12);
+                const labelR = radius * 0.62;
+
+                ctx.beginPath();
+                ctx.arc(labelOffsetX, labelOffsetY, labelR, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+
+                ctx.lineWidth = Math.max(0.6, radius * 0.05);
+                ctx.strokeStyle = b.dark;
+                ctx.stroke();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                if (showLetter) {
+                    ctx.font = `900 ${Math.max(8, radius * 0.34)}px Inter, sans-serif`;
+                    ctx.fillStyle = b.main;
+                    ctx.fillText(b.letter, labelOffsetX, labelOffsetY - labelR * 0.42);
+
+                    ctx.font = `900 ${Math.max(10, radius * 0.56)}px Inter, sans-serif`;
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillText(String(b.number), labelOffsetX, labelOffsetY + labelR * 0.22);
+                } else {
+                    const fontSize = Math.max(7.5, radius * 0.66);
+                    ctx.font = `900 ${fontSize}px Inter, sans-serif`;
+                    ctx.fillText(String(b.number), labelOffsetX, labelOffsetY + 0.5);
+                }
+
+                ctx.beginPath();
+                ctx.ellipse(-radius * 0.32, -radius * 0.36, radius * 0.26, radius * 0.14, -Math.PI / 4, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function draw3DCageLayer(cx, cy, isFrontHalf) {
+                const R = DRUM_RADIUS_3D;
+                const numRibs = 12;
+                const numRings = 5;
+
+                for (let p = 0; p < PADDLE_COUNT; p++) {
+                    const paddleAngle = (p / PADDLE_COUNT) * Math.PI * 2 + drumAngleX;
+                    const dirY = Math.cos(paddleAngle);
+                    const dirZ = Math.sin(paddleAngle);
+
+                    const innerR = R * 0.22;
+                    const outerR = R * 0.96;
+                    const halfWidthX = R * 0.52;
+
+                    const p1 = project3D(-halfWidthX, dirY * innerR, dirZ * innerR, cx, cy);
+                    const p2 = project3D(halfWidthX, dirY * innerR, dirZ * innerR, cx, cy);
+                    const p3 = project3D(halfWidthX, dirY * outerR, dirZ * outerR, cx, cy);
+                    const p4 = project3D(-halfWidthX, dirY * outerR, dirZ * outerR, cx, cy);
+
+                    const avgZ = (dirZ * (innerR + outerR)) * 0.5;
+                    const belongsToLayer = isFrontHalf ? (avgZ <= 2) : (avgZ >= -2);
+
+                    if (belongsToLayer) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.lineTo(p3.x, p3.y);
+                        ctx.lineTo(p4.x, p4.y);
+                        ctx.closePath();
+                        ctx.fillStyle = isFrontHalf
+                            ? 'rgba(251, 191, 36, 0.14)'
+                            : 'rgba(217, 119, 6, 0.09)';
+                        ctx.fill();
+                        ctx.lineWidth = isFrontHalf ? 2.2 : 1.4;
+                        ctx.strokeStyle = isFrontHalf
+                            ? 'rgba(253, 224, 71, 0.72)'
+                            : 'rgba(180, 83, 9, 0.35)';
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+
+                for (let rIdx = 1; rIdx < numRings; rIdx++) {
+                    const latAngle = (rIdx / numRings) * Math.PI - Math.PI / 2;
+                    const xPos = Math.sin(latAngle) * R;
+                    const ringRadius = Math.cos(latAngle) * R;
+
+                    ctx.beginPath();
+                    let started = false;
+                    const segments = 36;
+                    for (let s = 0; s <= segments; s++) {
+                        const a = (s / segments) * Math.PI * 2 + drumAngleX;
+                        const y = Math.cos(a) * ringRadius;
+                        const z = Math.sin(a) * ringRadius;
+
+                        const belongsToLayer = isFrontHalf ? (z <= 2) : (z >= -2);
+                        if (!belongsToLayer) {
+                            started = false;
+                            continue;
+                        }
+
+                        const p = project3D(xPos, y, z, cx, cy);
+                        if (!started) {
+                            ctx.moveTo(p.x, p.y);
+                            started = true;
+                        } else {
+                            ctx.lineTo(p.x, p.y);
+                        }
+                    }
+
+                    ctx.strokeStyle = isFrontHalf ? 'rgba(251, 191, 36, 0.72)' : 'rgba(180, 83, 9, 0.35)';
+                    ctx.lineWidth = isFrontHalf ? 2.2 : 1.5;
+                    ctx.stroke();
+                }
+
+                for (let i = 0; i < numRibs; i++) {
+                    const ribAngle = (i / numRibs) * Math.PI * 2 + drumAngleX;
+                    const cosA = Math.cos(ribAngle);
+                    const sinA = Math.sin(ribAngle);
+
+                    ctx.beginPath();
+                    let started = false;
+                    const steps = 28;
+                    for (let st = 0; st <= steps; st++) {
+                        const phi = (st / steps) * Math.PI - Math.PI / 2;
+                        const x = Math.sin(phi) * R;
+                        const radial = Math.cos(phi) * R;
+                        const y = cosA * radial;
+                        const z = sinA * radial;
+
+                        const belongsToLayer = isFrontHalf ? (z <= 2) : (z >= -2);
+                        if (!belongsToLayer) {
+                            started = false;
+                            continue;
+                        }
+
+                        const p = project3D(x, y, z, cx, cy);
+                        if (!started) {
+                            ctx.moveTo(p.x, p.y);
+                            started = true;
+                        } else {
+                            ctx.lineTo(p.x, p.y);
+                        }
+                    }
+
+                    ctx.strokeStyle = isFrontHalf ? 'rgba(253, 224, 71, 0.78)' : 'rgba(146, 64, 14, 0.36)';
+                    ctx.lineWidth = isFrontHalf ? 2.4 : 1.5;
+                    ctx.stroke();
+                }
+
+                ctx.beginPath();
+                let startedEq = false;
+                for (let s = 0; s <= 48; s++) {
+                    const a = (s / 48) * Math.PI * 2 + drumAngleX;
+                    const y = Math.cos(a) * R;
+                    const z = Math.sin(a) * R;
+                    const belongsToLayer = isFrontHalf ? (z <= 2) : (z >= -2);
+                    if (!belongsToLayer) {
+                        startedEq = false;
+                        continue;
+                    }
+                    const p = project3D(0, y, z, cx, cy);
+                    if (!startedEq) {
+                        ctx.moveTo(p.x, p.y);
+                        startedEq = true;
+                    } else {
+                        ctx.lineTo(p.x, p.y);
+                    }
+                }
+                ctx.strokeStyle = isFrontHalf ? '#fbbf24' : 'rgba(217, 119, 6, 0.45)';
+                ctx.lineWidth = isFrontHalf ? 3.5 : 2;
+                ctx.stroke();
+            }
+
+            /**
+             * Dibuja un lazo navideño vectorial en Canvas 2D sobre la base 3D (sin emojis)
+             */
+            function drawVectorChristmasBow(x, y) {
+                ctx.save();
+                ctx.translate(x, y);
+
+                // Cintas colgantes inferiores
+                ctx.fillStyle = '#dc2626';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1;
+
+                ctx.beginPath();
+                ctx.moveTo(-2, 1);
+                ctx.lineTo(-9, 10);
+                ctx.lineTo(-5, 11);
+                ctx.lineTo(0, 3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(2, 1);
+                ctx.lineTo(9, 10);
+                ctx.lineTo(5, 11);
+                ctx.lineTo(0, 3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Lazos izquierdo y derecho
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-11, -7, -13, 6, 0, 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(11, -7, 13, 6, 0, 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Nudo dorado central
+                ctx.beginPath();
+                ctx.arc(0, 1, 2.8, 0, Math.PI * 2);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function draw3DStandAndCrank(cx, cy) {
+                const R = DRUM_RADIUS_3D;
+
+                const leftAxis = project3D(-R - 14, 0, 0, cx, cy);
+                const rightAxis = project3D(R + 14, 0, 0, cx, cy);
+                const leftFootFront = project3D(-R - 18, R + 34, -36, cx, cy);
+                const leftFootBack = project3D(-R - 18, R + 34, 36, cx, cy);
+                const rightFootFront = project3D(R + 18, R + 34, -36, cx, cy);
+                const rightFootBack = project3D(R + 18, R + 34, 36, cx, cy);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(leftFootBack.x, leftFootBack.y);
+                ctx.lineTo(rightFootBack.x, rightFootBack.y);
+                ctx.lineTo(rightFootFront.x, rightFootFront.y);
+                ctx.lineTo(leftFootFront.x, leftFootFront.y);
+                ctx.closePath();
+                const baseGrad = ctx.createLinearGradient(0, leftFootBack.y, 0, leftFootFront.y);
+                baseGrad.addColorStop(0, '#450a0a');
+                baseGrad.addColorStop(0.5, '#991b1b');
+                baseGrad.addColorStop(1, '#7f1d1d');
+                ctx.fillStyle = baseGrad;
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#f59e0b';
+                ctx.stroke();
+
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(leftFootBack.x, leftFootBack.y);
+                ctx.lineTo(leftAxis.x, leftAxis.y);
+                ctx.lineTo(leftFootFront.x, leftFootFront.y);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(rightFootBack.x, rightFootBack.y);
+                ctx.lineTo(rightAxis.x, rightAxis.y);
+                ctx.lineTo(rightFootFront.x, rightFootFront.y);
+                ctx.stroke();
+
+                const trayTopLeft = project3D(-36, R + 12, -24, cx, cy);
+                const trayTopRight = project3D(36, R + 12, -24, cx, cy);
+                const trayBotRight = project3D(42, R + 32, -52, cx, cy);
+                const trayBotLeft = project3D(-42, R + 32, -52, cx, cy);
+
+                ctx.beginPath();
+                ctx.moveTo(trayTopLeft.x, trayTopLeft.y);
+                ctx.lineTo(trayTopRight.x, trayTopRight.y);
+                ctx.lineTo(trayBotRight.x, trayBotRight.y);
+                ctx.lineTo(trayBotLeft.x, trayBotLeft.y);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#fbbf24';
+                ctx.stroke();
+
+                const crankElbow = project3D(R + 24, 0, 0, cx, cy);
+                const crankRadius = 26;
+                const handleY = Math.cos(drumAngleX) * crankRadius;
+                const handleZ = Math.sin(drumAngleX) * crankRadius;
+                const crankKnob = project3D(R + 24, handleY, handleZ, cx, cy);
+                const crankGrip = project3D(R + 38, handleY, handleZ, cx, cy);
+
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(rightAxis.x, rightAxis.y);
+                ctx.lineTo(crankElbow.x, crankElbow.y);
+                ctx.lineTo(crankKnob.x, crankKnob.y);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(crankKnob.x, crankKnob.y);
+                ctx.lineTo(crankGrip.x, crankGrip.y);
+                ctx.stroke();
+
+                // Adorno vectorial (lazo navideño dibujado)
+                const bowPos = project3D(0, R + 33, -38, cx, cy);
+                drawVectorChristmasBow(bowPos.x, bowPos.y);
+
+                ctx.restore();
+            }
+
+            function updateAndDraw3DTombola(timestamp) {
+                const rect = canvas.getBoundingClientRect();
+                const width = rect.width;
+                const height = rect.height;
+                if (width === 0 || height === 0) {
+                    requestAnimationFrame(updateAndDraw3DTombola);
+                    return;
+                }
+
+                ctx.clearRect(0, 0, width, height);
+
+                const cx = width / 2;
+                const cy = height / 2 - 14;
+
+                const prevAngle = drumAngleX;
+                drumAngleX += drumAngularVel;
+                const deltaAngle = drumAngleX - prevAngle;
+
+                const maxBound = DRUM_RADIUS_3D - BALL_RADIUS_3D - 3;
+                const paddleThickness = BALL_RADIUS_3D * 0.95;
+
+                for (let i = 0; i < balls3D.length; i++) {
+                    const b = balls3D[i];
+
+                    if (isSpinning) {
+                        const swirlY = -b.z * 0.095;
+                        const swirlZ = b.y * 0.095;
+                        b.vy += swirlY + (Math.random() - 0.5) * 3.4;
+                        b.vz += swirlZ + (Math.random() - 0.5) * 3.4;
+                        b.vx += (Math.random() - 0.5) * 2.9;
+                        b.spinAngle += b.spinVel * 5.5;
+                    } else {
+                        b.vy += 0.14;
+                        b.vx += (Math.random() - 0.5) * 0.68;
+                        b.vy += (Math.random() - 0.5) * 0.68;
+                        b.vz += (Math.random() - 0.5) * 0.68;
+                        b.spinAngle += b.spinVel * 1.1;
+                    }
+
+                    const radialYZ = Math.hypot(b.y, b.z);
+                    if (radialYZ > DRUM_RADIUS_3D * 0.18 && radialYZ < DRUM_RADIUS_3D * 0.98) {
+                        const ballAngleYZ = Math.atan2(b.z, b.y);
+                        for (let p = 0; p < PADDLE_COUNT; p++) {
+                            const pAngle = (p / PADDLE_COUNT) * Math.PI * 2 + drumAngleX;
+                            let diff = ballAngleYZ - pAngle;
+                            while (diff > Math.PI) diff -= Math.PI * 2;
+                            while (diff < -Math.PI) diff += Math.PI * 2;
+
+                            const arcDist = Math.abs(diff) * radialYZ;
+                            if (arcDist < paddleThickness) {
+                                const tangY = -Math.sin(pAngle);
+                                const tangZ = Math.cos(pAngle);
+                                const paddleSpeed = Math.abs(deltaAngle) * radialYZ;
+                                const boost = isSpinning ? (paddleSpeed * 1.85 + 1.35) : (paddleSpeed * 1.45 + 0.55);
+
+                                b.vy += tangY * boost;
+                                b.vz += tangZ * boost;
+                                b.vx += (Math.random() - 0.5) * (isSpinning ? 1.4 : 0.45);
+                            }
+                        }
+                    }
+
+                    const speed = Math.hypot(b.vx, b.vy, b.vz);
+                    const maxSpeed = isSpinning ? 13.5 : 5.4;
+                    if (speed > maxSpeed) {
+                        const ratio = maxSpeed / speed;
+                        b.vx *= ratio;
+                        b.vy *= ratio;
+                        b.vz *= ratio;
+                    }
+
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    b.z += b.vz;
+
+                    const dist3D = Math.hypot(b.x, b.y, b.z);
+                    if (dist3D > maxBound) {
+                        const nx = b.x / dist3D;
+                        const ny = b.y / dist3D;
+                        const nz = b.z / dist3D;
+
+                        b.x = nx * maxBound;
+                        b.y = ny * maxBound;
+                        b.z = nz * maxBound;
+
+                        const dot = b.vx * nx + b.vy * ny + b.vz * nz;
+                        const bounce = isSpinning ? 0.88 : 0.78;
+                        b.vx = (b.vx - 2 * dot * nx) * bounce;
+                        b.vy = (b.vy - 2 * dot * ny) * bounce;
+                        b.vz = (b.vz - 2 * dot * nz) * bounce;
+
+                        if (isSpinning && timestamp - lastClackTimestamp > 75) {
+                            playBallClackSound();
+                            lastClackTimestamp = timestamp;
+                        }
+                    }
+                }
+
+                resolveBallToBallCollisions(isSpinning ? 3 : 2);
+
+                for (let i = 0; i < balls3D.length; i++) {
+                    const b = balls3D[i];
+                    const dist3D = Math.hypot(b.x, b.y, b.z);
+                    if (dist3D > maxBound) {
+                        const factor = maxBound / dist3D;
+                        b.x *= factor;
+                        b.y *= factor;
+                        b.z *= factor;
+                    }
+                }
+
+                draw3DStandAndCrank(cx, cy);
+
+                ctx.save();
+                const bgGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, DRUM_RADIUS_3D * 1.05);
+                bgGlow.addColorStop(0, 'rgba(254, 243, 199, 0.12)');
+                bgGlow.addColorStop(0.75, 'rgba(15, 23, 42, 0.35)');
+                bgGlow.addColorStop(1, 'rgba(0, 0, 0, 0.55)');
+                ctx.beginPath();
+                ctx.arc(cx, cy, DRUM_RADIUS_3D * 1.02, 0, Math.PI * 2);
+                ctx.fillStyle = bgGlow;
+                ctx.fill();
+                ctx.restore();
+
+                draw3DCageLayer(cx, cy, false);
+
+                const sortedBalls = balls3D.slice().sort((a, b) => b.z - a.z);
+                for (let i = 0; i < sortedBalls.length; i++) {
+                    draw3DBall(sortedBalls[i], cx, cy);
+                }
+
+                draw3DCageLayer(cx, cy, true);
+
+                if (exitingBall3D) {
+                    exitingBall3D.progress = Math.min(exitingBall3D.progress + 0.045, 1);
+                    const t = 1 - Math.pow(1 - exitingBall3D.progress, 3);
+
+                    const targetX = 0;
+                    const targetY = DRUM_RADIUS_3D + 22;
+                    const targetZ = -135;
+
+                    const curBall = {
+                        ...exitingBall3D,
+                        x: exitingBall3D.x + (targetX - exitingBall3D.x) * t,
+                        y: exitingBall3D.y + (targetY - exitingBall3D.y) * t,
+                        z: exitingBall3D.z + (targetZ - exitingBall3D.z) * t,
+                        spinAngle: (1 - t) * Math.PI * 4
+                    };
+
+                    draw3DBall(curBall, cx, cy, 17, true);
+                }
+
+                requestAnimationFrame(updateAndDraw3DTombola);
+            }
+
+            // =========================================================================
+            // 6. TABLERO POR COLUMNAS B-I-N-G-O
+            // =========================================================================
+            function buildBoardColumns() {
+                const container = document.getElementById('bingoBoardColumns');
+                container.innerHTML = '';
+
+                COLUMNS_CONFIG.forEach(col => {
+                    const colWrapper = document.createElement('div');
+                    colWrapper.className = 'flex flex-col bg-black/40 border border-white/10 rounded-2xl overflow-hidden shadow-lg';
+
+                    const header = document.createElement('div');
+                    header.className = `${col.badgeBg} py-2 px-1 text-center border-b-2 border-amber-300/60 shadow`;
+                    header.innerHTML = `
+                        <div class="font-festive text-2xl sm:text-3xl font-black text-white leading-none">${col.letter}</div>
+                        <div class="text-[9px] sm:text-xs font-bold text-amber-100/95 mt-0.5">${col.min}-${col.max}</div>
+                    `;
+                    colWrapper.appendChild(header);
+
+                    const list = document.createElement('div');
+                    list.className = 'p-1 sm:p-2 grid grid-cols-1 gap-1 sm:gap-1.5';
+
+                    for (let n = col.min; n <= col.max; n++) {
+                        const cell = document.createElement('div');
+                        cell.id = `board-num-${n}`;
+                        cell.className = 'board-cell py-1.5 sm:py-2 rounded-lg bg-white/5 border border-white/10 text-center text-xs sm:text-base font-bold text-slate-300/80';
+                        cell.textContent = n;
+                        list.appendChild(cell);
+                    }
+
+                    colWrapper.appendChild(list);
+                    container.appendChild(colWrapper);
+                });
+
+                updateColumnStatsAndLists();
+            }
+
+            function updateColumnStatsAndLists() {
+                const statsBar = document.getElementById('columnStatsBar');
+                const listsContainer = document.getElementById('columnDrawnLists');
+                statsBar.innerHTML = '';
+                listsContainer.innerHTML = '';
+
+                COLUMNS_CONFIG.forEach(col => {
+                    const drawnInCol = [];
+                    for (let n = col.min; n <= col.max; n++) {
+                        if (drawnSet.has(n)) drawnInCol.push(n);
+                    }
+
+                    const badge = document.createElement('div');
+                    badge.className = 'bg-black/45 border border-white/10 rounded-xl py-1.5 px-1';
+                    badge.innerHTML = `
+                        <span class="text-[11px] sm:text-xs font-black text-amber-300">${col.letter}:</span>
+                        <span class="text-[11px] sm:text-xs font-extrabold text-white">${drawnInCol.length}</span><span class="text-[9px] sm:text-[10px] text-slate-400">/15</span>
+                    `;
+                    statsBar.appendChild(badge);
+
+                    const row = document.createElement('div');
+                    row.className = 'flex items-start gap-2 bg-white/5 rounded-lg px-2.5 py-1.5 border border-white/5';
+                    row.innerHTML = `
+                        <span class="${col.badgeBg} text-white font-black text-[11px] px-2 py-0.5 rounded shrink-0">${col.letter} (${col.min}-${col.max})</span>
+                        <span class="text-amber-200 font-semibold leading-relaxed">
+                            ${drawnInCol.length > 0 ? drawnInCol.join(' • ') : '<span class="text-slate-500 italic font-normal">Ninguno aún</span>'}
+                        </span>
+                    `;
+                    listsContainer.appendChild(row);
+                });
+            }
+
+            function resetVisualBoard() {
+                buildBoardColumns();
+
+                const completeBanner = document.getElementById('gameCompleteBanner');
+                completeBanner.classList.add('hidden');
+                completeBanner.style.display = 'none';
+
+                document.getElementById('drawnCount').textContent = '0';
+                document.getElementById('remainingCount').textContent = '75';
+                document.getElementById('headerDrawnCount').textContent = '0';
+                document.getElementById('currentBallLetter').textContent = '--';
+                document.getElementById('currentBallNumber').textContent = '--';
+                document.getElementById('currentBallBanner').innerHTML =
+                    '<span class="text-xs sm:text-sm font-semibold text-amber-100/85">¡Listo para iniciar el sorteo navideño!</span>';
+
+                document.getElementById('recentHistoryContainer').innerHTML =
+                    '<span class="text-xs text-slate-400 italic">Aún no han salido bolillas</span>';
+
+                const btnSpin = document.getElementById('btnSpin');
+                btnSpin.disabled = false;
+                document.getElementById('btnSpinText').textContent = 'GIRAR TÓMBOLA 3D';
+
+                updateAuditModalContent();
+            }
+
+            // =========================================================================
+            // 7. EXTRACCIÓN DE BOLILLA Y FLUJO DEL JUEGO
+            // =========================================================================
+            function triggerSpinAndDraw() {
+                if (isSpinning) return;
+
+                if (drawnBalls.length >= 75 || deck.length === 0) {
+                    const completeBanner = document.getElementById('gameCompleteBanner');
+                    completeBanner.classList.remove('hidden');
+                    completeBanner.style.display = 'block';
+                    return;
+                }
+
+                ensureAudioContext();
+                unlockSpeechEngine();
+                isSpinning = true;
+
+                const btnSpin = document.getElementById('btnSpin');
+                const btnSpinText = document.getElementById('btnSpinText');
+                btnSpin.disabled = true;
+                btnSpinText.textContent = 'GIRANDO TÓMBOLA 3D...';
+
+                document.getElementById('currentBallBanner').innerHTML =
+                    '<span class="text-xs sm:text-sm font-bold text-amber-300 animate-pulse">Mezclando las pelotitas en 3D...</span>';
+
+                drumAngularVel = 0.25;
+
+                const spinDuration = 1550;
+                const startTime = performance.now();
+
+                function decelerateStep(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / spinDuration, 1);
+                    drumAngularVel = 0.25 * (1 - progress * 0.92) + 0.012;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(decelerateStep);
+                    } else {
+                        finalizeBallExtraction();
+                    }
+                }
+
+                requestAnimationFrame(decelerateStep);
+            }
+
+            async function finalizeBallExtraction() {
+                const drawnNumber = deck.shift();
+                const colConfig = getColumnConfigForNumber(drawnNumber);
+                const drawnLetter = colConfig.letter;
+
+                if (drawnBalls.length > 0) {
+                    const prevNum = drawnBalls[drawnBalls.length - 1].number;
+                    const prevCell = document.getElementById(`board-num-${prevNum}`);
+                    if (prevCell) {
+                        prevCell.classList.remove('board-cell-latest');
+                        prevCell.classList.add('board-cell-drawn');
+                    }
+                }
+
+                launchBallExitAnimation(drawnNumber);
+
+                const timestampStr = new Date().toLocaleTimeString('es-PE', { hour12: false });
+                const entryIndex = drawnBalls.length + 1;
+                lastChainHash = await computeSHA256(`${lastChainHash}|${entryIndex}|${drawnLetter}-${drawnNumber}|${timestampStr}`);
+
+                const record = Object.freeze({
+                    order: entryIndex,
+                    letter: drawnLetter,
+                    number: drawnNumber,
+                    time: timestampStr,
+                    hash: lastChainHash.slice(0, 16)
+                });
+
+                drawnBalls.push(record);
+                drawnSet.add(drawnNumber);
+                auditLog.push(record);
+
+                playFestiveChimeSound();
+                const callPhrase = TRADITIONAL_CALLS[drawnNumber] ? ` ${TRADITIONAL_CALLS[drawnNumber]}` : '';
+                speakText(`¡Letra ${drawnLetter}... número ${drawnNumber}!${callPhrase}`);
+
+                const ballHero = document.getElementById('currentBallDisplay');
+                ballHero.classList.remove('animate-pop-ball');
+                void ballHero.offsetWidth;
+                ballHero.classList.add('animate-pop-ball');
+
+                document.getElementById('currentBallLetter').textContent = drawnLetter;
+                document.getElementById('currentBallNumber').textContent = drawnNumber;
+                document.getElementById('currentBallBanner').innerHTML =
+                    `<span class="text-sm sm:text-base font-extrabold text-amber-300">¡Salió ${drawnLetter} - ${drawnNumber}! ${TRADITIONAL_CALLS[drawnNumber] || ''}</span>`;
+
+                const targetCell = document.getElementById(`board-num-${drawnNumber}`);
+                if (targetCell) {
+                    targetCell.classList.add('board-cell-drawn', 'board-cell-latest');
+                }
+
+                const currentCount = drawnBalls.length;
+                const remaining = 75 - currentCount;
+                document.getElementById('drawnCount').textContent = String(currentCount);
+                document.getElementById('remainingCount').textContent = String(remaining);
+                document.getElementById('headerDrawnCount').textContent = String(currentCount);
+                updateColumnStatsAndLists();
+                renderRecentHistory();
+                updateAuditModalContent();
+
+                isSpinning = false;
+                drumAngularVel = 0.016;
+
+                const btnSpin = document.getElementById('btnSpin');
+                const btnSpinText = document.getElementById('btnSpinText');
+
+                if (currentCount === 75) {
+                    btnSpin.disabled = true;
+                    btnSpinText.textContent = 'SORTEO COMPLETADO (75/75)';
+                    const completeBanner = document.getElementById('gameCompleteBanner');
+                    completeBanner.classList.remove('hidden');
+                    completeBanner.style.display = 'block';
+                    setTimeout(() => {
+                        speakText('¡Ya salieron las setenta y cinco bolillas del Bingo Navideño!');
+                    }, 1800);
+                } else {
+                    btnSpin.disabled = false;
+                    btnSpinText.textContent = 'GIRAR TÓMBOLA 3D';
+                }
+            }
+
+            function renderRecentHistory() {
+                const container = document.getElementById('recentHistoryContainer');
+                const lastFive = drawnBalls.slice(-5).reverse();
+
+                container.innerHTML = '';
+                lastFive.forEach((item, index) => {
+                    const isNewest = index === 0;
+                    const badge = document.createElement('div');
+                    badge.className = isNewest
+                        ? 'w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-red-500 to-red-800 border-2 border-amber-300 shadow-lg flex flex-col items-center justify-center scale-105'
+                        : 'w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-800/90 border border-amber-400/35 flex flex-col items-center justify-center opacity-85';
+
+                    badge.innerHTML = `
+                        <span class="text-[9px] sm:text-[10px] font-black leading-none ${isNewest ? 'text-amber-200' : 'text-amber-400'}">${item.letter}</span>
+                        <span class="text-xs sm:text-sm font-extrabold leading-tight text-white">${item.number}</span>
+                    `;
+                    container.appendChild(badge);
+                });
+            }
+
+            // =========================================================================
+            // 8. AUDITORÍA, TOASTS DISCRETOS Y COPOS DE NIEVE GEOMÉTRICOS (SVG)
+            // =========================================================================
+            function updateAuditModalContent() {
+                document.getElementById('auditTotalCount').textContent = String(auditLog.length);
+                document.getElementById('auditRemainingCount').textContent = String(75 - auditLog.length);
+                const listEl = document.getElementById('auditLogList');
+
+                if (auditLog.length === 0) {
+                    listEl.innerHTML = '<div class="text-slate-500 italic">No hay extracciones registradas todavía.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = auditLog
+                    .slice()
+                    .reverse()
+                    .map(entry => `
+                        <div class="flex items-center justify-between py-1 px-2 rounded bg-white/5 border border-white/5">
+                            <span>
+                                <strong class="text-amber-300">#${String(entry.order).padStart(2, '0')}</strong> • 
+                                <strong class="text-white">${entry.letter}-${entry.number}</strong>
+                            </span>
+                            <span class="text-slate-400 text-[10px] sm:text-[11px]">${entry.time} | <span class="text-emerald-400">${entry.hash}</span></span>
+                        </div>
+                    `)
+                    .join('');
+            }
+
+            let toastTimeout = null;
+            function showToast(iconSvg, message) {
+                const banner = document.getElementById('toastBanner');
+                document.getElementById('toastIcon').innerHTML = iconSvg;
+                document.getElementById('toastText').textContent = message;
+
+                banner.style.display = 'block';
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    banner.style.display = 'none';
+                }, 2500);
+            }
+
+            function createSnowflakes() {
+                const snowContainer = document.getElementById('snowContainer');
+                const count = 22;
+
+                for (let i = 0; i < count; i++) {
+                    const flake = document.createElement('div');
+                    flake.className = 'snowflake';
+                    const size = 10 + Math.random() * 12;
+                    flake.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>`;
+                    flake.style.left = `${Math.random() * 100}vw`;
+                    flake.style.animationDuration = `${9 + Math.random() * 12}s`;
+                    flake.style.animationDelay = `${Math.random() * 8}s`;
+                    snowContainer.appendChild(flake);
+                }
+            }
+
+            // =========================================================================
+            // 9. EVENTOS DE INTERFAZ Y TECLADO
+            // =========================================================================
+            function bindEvents() {
+                document.getElementById('btnSpin').addEventListener('click', triggerSpinAndDraw);
+
+                document.addEventListener('keydown', (e) => {
+                    const modalResetOpen = !document.getElementById('modalReset').classList.contains('hidden');
+                    const modalAuditOpen = !document.getElementById('modalAudit').classList.contains('hidden');
+                    if (modalResetOpen || modalAuditOpen) return;
+
+                    if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
+                        e.preventDefault();
+                        triggerSpinAndDraw();
+                    }
+                });
+
+                document.getElementById('btnToggleSound').addEventListener('click', () => {
+                    soundEnabled = !soundEnabled;
+                    document.getElementById('iconSound').innerHTML = soundEnabled ? SVG_ICONS.soundOn : SVG_ICONS.soundOff;
+                    document.getElementById('labelSound').textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+                    if (soundEnabled) {
+                        ensureAudioContext();
+                        playBallClackSound();
+                    }
+                    showToast(soundEnabled ? SVG_ICONS.soundOn : SVG_ICONS.soundOff, soundEnabled ? 'Efectos de sonido activados' : 'Efectos de sonido silenciados');
+                });
+
+                document.getElementById('btnToggleVoice').addEventListener('click', () => {
+                    voiceEnabled = !voiceEnabled;
+                    document.getElementById('iconVoice').innerHTML = voiceEnabled ? SVG_ICONS.voiceOn : SVG_ICONS.voiceOff;
+                    document.getElementById('labelVoice').textContent = voiceEnabled ? 'Voz: ON' : 'Voz: OFF';
+                    if (voiceEnabled) {
+                        unlockSpeechEngine();
+                        speakText('Narrador de voz activado');
+                    } else if ('speechSynthesis' in window) {
+                        clearTimeout(speakTimerId);
+                        window.speechSynthesis.cancel();
+                    }
+                    showToast(voiceEnabled ? SVG_ICONS.voiceOn : SVG_ICONS.voiceOff, voiceEnabled ? 'Narrador de voz activado' : 'Narrador de voz desactivado');
+                });
+
+                document.getElementById('btnTestVoice').addEventListener('click', () => {
+                    ensureAudioContext();
+                    unlockSpeechEngine();
+                    if (!voiceEnabled) {
+                        voiceEnabled = true;
+                        document.getElementById('iconVoice').innerHTML = SVG_ICONS.voiceOn;
+                        document.getElementById('labelVoice').textContent = 'Voz: ON';
+                    }
+                    speakText('Probando narrador. ¡Feliz Navidad y mucha suerte en el Bingo!');
+                    showToast(SVG_ICONS.play, 'Reproduciendo prueba de voz...');
+                });
+
+                const modalReset = document.getElementById('modalReset');
+                document.getElementById('btnResetRequest').addEventListener('click', () => {
+                    if (isSpinning) return;
+                    modalReset.classList.remove('hidden');
+                    modalReset.classList.add('flex');
+                });
+
+                document.getElementById('btnCancelReset').addEventListener('click', () => {
+                    modalReset.classList.add('hidden');
+                    modalReset.classList.remove('flex');
+                });
+
+                document.getElementById('btnConfirmReset').addEventListener('click', async () => {
+                    modalReset.classList.add('hidden');
+                    modalReset.classList.remove('flex');
+                    await initializeSecureGame();
+                    showToast(SVG_ICONS.star, '¡Nuevo juego iniciado! Las 75 bolillas están en la tómbola 3D.');
+                });
+
+                const modalAudit = document.getElementById('modalAudit');
+                document.getElementById('btnOpenAudit').addEventListener('click', () => {
+                    updateAuditModalContent();
+                    modalAudit.classList.remove('hidden');
+                    modalAudit.classList.add('flex');
+                });
+
+                const closeAudit = () => {
+                    modalAudit.classList.add('hidden');
+                    modalAudit.classList.remove('flex');
+                };
+                document.getElementById('btnCloseAudit').addEventListener('click', closeAudit);
+                document.getElementById('btnCloseAuditFooter').addEventListener('click', closeAudit);
+
+                document.getElementById('btnCopyAudit').addEventListener('click', () => {
+                    const lines = [
+                        '=== ACTA DE AUDITORÍA - BINGO NAVIDEÑO PRO-FONDOS CHOCOLATADA ===',
+                        `ID Sesión: ${sessionId}`,
+                        `Huella Inicial SHA-256: ${initialDeckHash}`,
+                        `Bolillas Extraídas (${auditLog.length}/75):`,
+                        ...auditLog.map(e => `#${e.order}: ${e.letter}-${e.number} (${e.time}) [Hash: ${e.hash}]`)
+                    ].join('\n');
+
+                    const tempArea = document.createElement('textarea');
+                    tempArea.value = lines;
+                    document.body.appendChild(tempArea);
+                    tempArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempArea);
+
+                    showToast(SVG_ICONS.copy, 'Acta de auditoría copiada');
+                });
+
+                window.addEventListener('resize', resizeCanvas);
+            }
+
+            // =========================================================================
+            // 10. ARRANQUE SEGURO
+            // =========================================================================
+            window.addEventListener('load', async () => {
+                createSnowflakes();
+                initVoiceEngine();
+                bindEvents();
+                resizeCanvas();
+                await initializeSecureGame();
+                requestAnimationFrame(updateAndDraw3DTombola);
+            });
+        })();
+    </script>
+</body>
+</html>
